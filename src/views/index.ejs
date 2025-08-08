@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TubeMate</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="w-11/12 md:w-9/12 mx-auto my-4 space-y-4">
+      <!-- Form -->
+      <form action="/" method="POST" class="flex flex-col space-y-4">
+        <h3 class="text-3xl"><span class="text-error">Tube</span>Mate</h3>
+        <div class="flex gap-4">
+          <input
+            type="text"
+            name="url"
+            placeholder="Enter YouTube URL"
+            value="<%=info?.videoURL %>"
+            required
+            class="input input-error grow"
+          />
+          <button type="submit" class="btn btn-error">Get Info</button>
+        </div>
+      </form>
+
+      <div class="space-y-4">
+        <!-- Handle error -->
+        <% if (error) { %>
+        <p class="text-error"><%= error %></p>
+        <% } %>
+
+        <!-- Thumbnails and other info -->
+        <% if(info){%>
+        <div class="grid grid-cols-12 gap-4 items-center">
+          <div class="overflow-hidden col-span-12 md:col-span-6 rounded-2xl">
+            <img src="<%=info.thumbnail %>" alt="" srcset="" class="w-full" />
+          </div>
+          <div class="col-span-12 md:col-span-6 space-y-2">
+            <p class="text-lg font-semibold"><%= info.title %></p>
+            <p class="btn btn-xs btn-error rounded-full btn-outline">
+              <%= info.channel %>
+            </p>
+            <p>
+              Duration: <%= Math.floor(info.duration / 60) %> min <%=
+              info.duration % 60 %> sec
+            </p>
+          </div>
+        </div>
+
+        <% } %>
+
+        <!-- Download links table -->
+        <% if (info) { %> <% const grouped = {};
+        info.allFormats.forEach(function(f) { if (!grouped[f.category]) {
+        grouped[f.category] = []; } grouped[f.category].push(f); });
+        Object.keys(grouped).forEach(function(category) { %>
+        <div class="space-y-2">
+          <h3 class="text-error font-semibold"><%= category %></h3>
+          <div
+            class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100"
+          >
+            <table class="table w-full">
+              <thead>
+                <tr class="w-full flex justify-between items-center">
+                  <th class="text-left grow">Type</th>
+                  <th class="text-center grow">File Size</th>
+                  <th class="text-right grow">Download</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% grouped[category].forEach(function(f) { %>
+                <tr class="w-full flex justify-between items-center">
+                  <td class="text-left grow"><%= f.type %></td>
+                  <td class="text-center grow"><%= f.sizeMB %> MB</td>
+                  <td class="text-right grow">
+                    <a
+                      href="/download?url=<%= encodeURIComponent(info.videoURL) %>&itag=<%= f.itag %>"
+                    >
+                      <button
+                        class="btn btn-sm btn-error rounded-full btn-outline"
+                      >
+                        Download
+                      </button>
+                    </a>
+                  </td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <% }); %> <% } %>
+      </div>
+    </div>
+  </body>
+</html>
